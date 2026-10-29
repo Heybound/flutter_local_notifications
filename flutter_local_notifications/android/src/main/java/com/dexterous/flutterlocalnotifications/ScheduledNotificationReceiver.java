@@ -22,6 +22,27 @@ public class ScheduledNotificationReceiver extends BroadcastReceiver {
 
   private static final String TAG = "ScheduledNotifReceiver";
 
+  /**
+   * Heybound fork: lets the app take over a due notification instead of posting it, e.g. to show it
+   * in-app while in the foreground. The plugin addresses its alarms to this class explicitly, so the
+   * app cannot intercept them any other way.
+   */
+  public interface ForegroundInterceptor {
+    /** Returns true when the app handles the notification itself, so it is not posted. */
+    boolean intercept(Context context, NotificationDetails notificationDetails);
+  }
+
+  private static volatile ForegroundInterceptor foregroundInterceptor;
+
+  public static void setForegroundInterceptor(ForegroundInterceptor interceptor) {
+    foregroundInterceptor = interceptor;
+  }
+
+  /** Posts the notification as the receiver would, for an interceptor that fails to handle it. */
+  public static void postNotification(Context context, NotificationDetails notificationDetails) {
+    FlutterLocalNotificationsPlugin.showNotification(context, notificationDetails);
+  }
+
   @Override
   @SuppressWarnings("deprecation")
   public void onReceive(final Context context, Intent intent) {
@@ -58,7 +79,12 @@ public class ScheduledNotificationReceiver extends BroadcastReceiver {
       Type type = new TypeToken<NotificationDetails>() {}.getType();
       NotificationDetails notificationDetails = gson.fromJson(notificationDetailsJson, type);
 
-      FlutterLocalNotificationsPlugin.showNotification(context, notificationDetails);
+      ForegroundInterceptor interceptor = foregroundInterceptor;
+      if (interceptor == null || !interceptor.intercept(context, notificationDetails)) {
+        FlutterLocalNotificationsPlugin.showNotification(context, notificationDetails);
+      }
+      // Runs even when intercepted: it schedules a repeat's next occurrence and clears a one-off
+      // from the plugin's pending cache.
       FlutterLocalNotificationsPlugin.scheduleNextNotification(context, notificationDetails);
     }
   }

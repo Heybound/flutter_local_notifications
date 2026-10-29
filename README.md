@@ -1,5 +1,7 @@
 # Flutter Local Notifications plugin
 
+> **Heybound fork.** See [HEYBOUND.md](HEYBOUND.md) for what this fork changes and why.
+
 This repository consists hosts the following packages
 
 - [`flutter_local_notifications`](https://github.com/MaikuB/flutter_local_notifications/tree/master/flutter_local_notifications): code for the cross-platform facing plugin used to display local notifications within Flutter applications
