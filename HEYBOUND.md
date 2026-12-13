@@ -1,6 +1,6 @@
 # Heybound fork
 
-Branch `heybound/v22.3.2-active-payload` is upstream tag `flutter_local_notifications-v22.3.2` plus two commits, consumed by the Heybound app through `dependency_overrides` pinned to the branch tip.
+Branch `heybound/v23.0.4` is upstream tag `flutter_local_notifications-v23.0.4` plus two commits, consumed by the Heybound app through `dependency_overrides` pinned to the branch tip.
 
 The first commit adds `ScheduledNotificationReceiver.ForegroundInterceptor`, a static hook that `onReceive` consults before posting a scheduled notification. When it returns true the notification is not posted; the next occurrence of a repeating notification is still scheduled. The app uses it to show a due notification as an in-app banner while it is in the foreground. The plugin builds its alarm intents explicitly for `ScheduledNotificationReceiver`, so overriding the receiver in the app's manifest cannot intercept them. With no interceptor set, the behaviour is upstream's.
 
